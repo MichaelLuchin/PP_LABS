@@ -1,1 +1,5 @@
 .idea
+/lab4_cuda
+/lab4_cuda.exe
+/cmake-build-lab4-cuda/
+.run

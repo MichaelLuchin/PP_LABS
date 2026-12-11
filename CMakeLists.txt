@@ -1,22 +1,23 @@
-cmake_minimum_required(VERSION 3.10)
-project(PP_LABS_3 LANGUAGES CXX)
+cmake_minimum_required(VERSION 3.21)
 
-set(CMAKE_CXX_STANDARD 98)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS ON)
-
-find_package(OpenMP REQUIRED)
-find_package(MPI QUIET COMPONENTS CXX)
-
-add_executable(lab3_omp main_omp.cpp)
-target_link_libraries(lab3_omp PRIVATE OpenMP::OpenMP_CXX)
-target_compile_options(lab3_omp PRIVATE ${OpenMP_CXX_FLAGS})
-target_link_options(lab3_omp PRIVATE ${OpenMP_CXX_FLAGS})
-target_link_libraries(lab3_omp PRIVATE gomp)
-
-if(MPI_CXX_FOUND)
-    add_executable(lab3_mpi main_mpi.cpp)
-    target_link_libraries(lab3_mpi PRIVATE MPI::MPI_CXX)
-else()
-    message(WARNING "MPI not found: lab3_mpi target is skipped. Install MPICH/OpenMPI to build the MPI program.")
+# An IDE opened before Toolkit installation may not have inherited CUDA_PATH.
+if(CMAKE_HOST_WIN32 AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.24
+   AND NOT CMAKE_CUDA_COMPILER AND NOT CUDAToolkit_ROOT
+   AND "$ENV{CUDACXX}" STREQUAL "" AND "$ENV{CUDAToolkit_ROOT}" STREQUAL ""
+   AND "$ENV{CUDA_PATH}" STREQUAL "")
+    cmake_host_system_information(
+        RESULT registered_cuda_path
+        QUERY WINDOWS_REGISTRY "HKLM/SYSTEM/CurrentControlSet/Control/Session Manager/Environment"
+        VALUE "CUDA_PATH"
+    )
+    file(TO_CMAKE_PATH "${registered_cuda_path}" registered_cuda_path)
+    if(registered_cuda_path AND EXISTS "${registered_cuda_path}/bin/nvcc.exe")
+        set(CMAKE_CUDA_COMPILER "${registered_cuda_path}/bin/nvcc.exe")
+    endif()
 endif()
+
+project(PP_LABS_4 LANGUAGES C CUDA)
+
+add_executable(lab4_cuda main_cuda.c kernel_cuda.cu kernel_cuda.h)
+target_compile_features(lab4_cuda PRIVATE c_std_11)
+target_include_directories(lab4_cuda PRIVATE ${CMAKE_CUDA_TOOLKIT_INCLUDE_DIRECTORIES})
