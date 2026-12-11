@@ -11,7 +11,8 @@ const int K = 5;
 const int Q = 20;
 const int RUNS = 20;
 const int N_MULTIPLE = 8400000;
-const int N_NON_MULTIPLE = 10009;
+const int E = 10009;
+const int N_NON_MULTIPLE = N_MULTIPLE + E;
 
 struct Result
 {
@@ -174,6 +175,7 @@ int main(int argc, char* argv[])
                   << "Тип элементов: int\nK = " << K
                   << "\nN (кратная) = " << N_MULTIPLE
                   << "\nN (некратная) = " << N_NON_MULTIPLE
+                  << "\nДобавка к размерности E = " << E
                   << "\nQ = " << Q
                   << "\nКоличество процессов в этом запуске: " << procs
                   << "\nЧисло запусков усреднения: " << RUNS << "\n\n";
