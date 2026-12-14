@@ -14,6 +14,7 @@
 #endif
 
 enum { VECTOR_LENGTH = 8400000, RUNS = 20 };
+static const int lengths[] = {VECTOR_LENGTH, VECTOR_LENGTH / 2, VECTOR_LENGTH / 4};
 
 typedef struct
 {
@@ -22,13 +23,10 @@ typedef struct
 } LaunchConfig;
 
 static const LaunchConfig configs[] = {
-    {2, 4},
     {32, 64}, {32, 128}, {32, 256},
     {64, 64}, {64, 128}, {64, 256},
     {128, 64}, {128, 128}, {128, 256}
 };
-
-static const size_t vector_bytes = VECTOR_LENGTH * sizeof(int);
 
 typedef struct
 {
@@ -81,21 +79,23 @@ static void fill_vector(int *vector)
 }
 
 static void sum_sequential(const int *v1, const int *v2, const int *v3,
-                           const int *v4, const int *v5, int *result)
+                           const int *v4, const int *v5, int *result, int length)
 {
-    for (int i = 0; i < VECTOR_LENGTH; ++i)
+    for (int i = 0; i < length; ++i)
         result[i] = v1[i] + v2[i] + v3[i] + v4[i] + v5[i];
 }
 
-static int benchmark(LaunchConfig config, const Buffers *buffers)
+static int benchmark(LaunchConfig config, const Buffers *buffers, int length,
+                     double *mean_kernel_ms)
 {
+    const size_t vector_bytes = length * sizeof(int);
     double t_s = 0.0, t_tr = 0.0, t_cu = 0.0;
 
     for (int run = 1; run <= RUNS; ++run)
     {
         double start = now_ms();
         sum_sequential(buffers->v1, buffers->v2, buffers->v3,
-                       buffers->v4, buffers->v5, buffers->cpu_result);
+                       buffers->v4, buffers->v5, buffers->cpu_result, length);
         const double cpu_ms = now_ms() - start;
 
         start = now_ms();
@@ -117,7 +117,7 @@ static int benchmark(LaunchConfig config, const Buffers *buffers)
         if (!CUDA_OK(cudaEventRecord(buffers->start, 0)) ||
             !CUDA_OK(launch_vector_sum(buffers->device_v1, buffers->device_v2, buffers->device_v3,
                                        buffers->device_v4, buffers->device_v5, buffers->device_result,
-                                       VECTOR_LENGTH, config.blocks, config.threads_per_block)) ||
+                                       length, config.blocks, config.threads_per_block)) ||
             !CUDA_OK(cudaEventRecord(buffers->stop, 0)) ||
             !CUDA_OK(cudaEventSynchronize(buffers->stop)) ||
             !CUDA_OK(cudaEventElapsedTime(&kernel_ms, buffers->start, buffers->stop)))
@@ -131,8 +131,8 @@ static int benchmark(LaunchConfig config, const Buffers *buffers)
 
         if (memcmp(buffers->cpu_result, buffers->gpu_result, vector_bytes) != 0)
         {
-            fprintf(stderr, "CPU and GPU results differ for (%d, %d), run %d\n",
-                    config.blocks, config.threads_per_block, run);
+            fprintf(stderr, "CPU and GPU results differ for N = %d, (%d, %d), run %d\n",
+                    length, config.blocks, config.threads_per_block, run);
             return 0;
         }
 
@@ -144,6 +144,7 @@ static int benchmark(LaunchConfig config, const Buffers *buffers)
     t_s /= RUNS;
     t_tr /= RUNS;
     t_cu /= RUNS;
+    *mean_kernel_ms = t_cu;
     printf("%6d %17d %8d %12.6f %12.6f %12.6f %10.4f %10.4f %6s\n",
            config.blocks, config.threads_per_block, config.blocks * config.threads_per_block,
            t_s, t_tr, t_cu, t_s / (t_cu + t_tr), t_s / t_cu, "OK");
@@ -159,16 +160,11 @@ int main(void)
         !CUDA_OK(cudaGetDeviceProperties(&property, device)))
         return EXIT_FAILURE;
 
-    printf("Lab 4: CUDA vector sum\nGPU: %s\nType: int, K = %d, N = %d, runs = %d\n",
-           property.name, VECTOR_COUNT, VECTOR_LENGTH, RUNS);
-    printf("Control launch (blocks, threads per block): (%d, %d)\n\n",
-           configs[0].blocks, configs[0].threads_per_block);
-    printf("%6s %17s %8s %12s %12s %12s %10s %10s %6s\n",
-           "blocks", "threads_per_block", "threads", "t_s_ms", "t_tr_ms", "t_cu_ms",
-           "a_cutr", "a_cu", "match");
-    fflush(stdout);
+    printf("Lab 4: CUDA vector sum\nGPU: %s\nType: int, K = %d, runs = %d\n",
+           property.name, VECTOR_COUNT, RUNS);
 
     int status = EXIT_FAILURE;
+    const size_t vector_bytes = VECTOR_LENGTH * sizeof(int);
     Buffers buffers = {0};
     buffers.v1 = malloc(vector_bytes);
     buffers.v2 = malloc(vector_bytes);
@@ -201,9 +197,31 @@ int main(void)
     fill_vector(buffers.v4);
     fill_vector(buffers.v5);
 
-    for (size_t i = 0; i < sizeof(configs) / sizeof(configs[0]); ++i)
-        if (!benchmark(configs[i], &buffers))
-            goto cleanup;
+    for (size_t n = 0; n < sizeof(lengths) / sizeof(lengths[0]); ++n)
+    {
+        const int length = lengths[n];
+        printf("\nN = %d\n", length);
+        printf("%6s %17s %8s %12s %12s %12s %10s %10s %6s\n",
+               "blocks", "threads_per_block", "threads", "t_s_ms", "t_tr_ms", "t_cu_ms",
+               "a_cutr", "a_cu", "match");
+        fflush(stdout);
+
+        size_t best = 0;
+        double best_ms = 0.0;
+        for (size_t i = 0; i < sizeof(configs) / sizeof(configs[0]); ++i)
+        {
+            double kernel_ms;
+            if (!benchmark(configs[i], &buffers, length, &kernel_ms))
+                goto cleanup;
+            if (i == 0 || kernel_ms < best_ms)
+            {
+                best = i;
+                best_ms = kernel_ms;
+            }
+        }
+        printf("Best (blocks, threads per block) by t_cu_ms: (%d, %d), %.6f ms\n",
+               configs[best].blocks, configs[best].threads_per_block, best_ms);
+    }
 
     status = EXIT_SUCCESS;
 
