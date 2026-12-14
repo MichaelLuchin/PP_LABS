@@ -1,0 +1,29 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "lab3-pc",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/cmake-build-lab3-pc",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "MPI_GUESS_LIBRARY_NAME": "MPICH2",
+        "MPI_CXX_SKIP_MPICXX": true,
+        "MPIEXEC_EXECUTABLE": {
+          "type": "FILEPATH",
+          "value": "C:/Program Files/MPICH2/bin/mpiexec.exe"
+        }
+      },
+      "vendor": {
+        "jetbrains.com/clion": {
+          "toolchain": "MinGW"
+        }
+      }
+    }
+  ]
+}

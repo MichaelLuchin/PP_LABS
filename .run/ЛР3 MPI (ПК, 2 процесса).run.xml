@@ -1,0 +1,7 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="ЛР3 MPI (ПК, 2 процесса)" type="CMakeRunConfiguration" factoryName="Application" PROGRAM_PARAMS="-localonly 2 &quot;$PROJECT_DIR$/cmake-build-lab3-pc/lab3_mpi.exe&quot;" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" WORKING_DIR="file://$PROJECT_DIR$" PASS_PARENT_ENVS_2="true" PROJECT_NAME="PP_LABS_3" TARGET_NAME="lab3_mpi" CONFIG_NAME="lab3-pc" RUN_PATH="C:/Program Files/MPICH2/bin/mpiexec.exe">
+    <method v="2">
+      <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+    </method>
+  </configuration>
+</component>
