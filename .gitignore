@@ -1,5 +1,6 @@
-.idea
+.idea/
 /lab4_cuda
 /lab4_cuda.exe
-/cmake-build-lab4-cuda/
-.run
+/cmake-build-*/
+/CMakeUserPresets.json
+/.run/ЛР3*.run.xml

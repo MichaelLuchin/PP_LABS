@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="lab4_cuda" type="CMakeRunConfiguration" factoryName="Application"
+                 PROJECT_NAME="PP_LABS_4" TARGET_NAME="lab4_cuda" CONFIG_NAME="lab4-cuda"
+                 RUN_TARGET_PROJECT_NAME="PP_LABS_4" RUN_TARGET_NAME="lab4_cuda">
+    <method v="2">
+      <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+    </method>
+  </configuration>
+</component>
