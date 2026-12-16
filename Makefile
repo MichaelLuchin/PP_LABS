@@ -2,10 +2,10 @@ NVCC ?= nvcc
 NVCCFLAGS ?= -g -G -O0
 
 ifneq ($(OS),Windows_NT)
-    LDLIBS += -lrt
+    NVCCFLAGS += -std=c++11
 endif
 
 .DELETE_ON_ERROR:
 
-lab4_cuda: kernel_cuda.cu main_cuda.h
-	$(NVCC) $(NVCCFLAGS) kernel_cuda.cu -o $@ $(LDLIBS)
+lab5_cuda: main.cu
+	$(NVCC) $(NVCCFLAGS) main.cu -o $@ -lcublas -lcurand

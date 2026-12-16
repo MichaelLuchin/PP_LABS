@@ -1,15 +1,15 @@
 #!/bin/bash -l
-#SBATCH --job-name=lab4_cuda
+#SBATCH --job-name=lab5_cuda
 #SBATCH --nodes=1 --ntasks=1
 #SBATCH --gres=gpu:1
 #SBATCH --mem=2G
 #SBATCH --time=00:30:00
-#SBATCH --output=lab4_cuda_%j.out
+#SBATCH --output=lab5_cuda_%j.out
 
 set -e
 
 cd "${SLURM_SUBMIT_DIR:-$(dirname -- "${BASH_SOURCE[0]}")/..}"
-if [[ ! -f kernel_cuda.cu && -f ../kernel_cuda.cu ]]; then
+if [[ ! -f main.cu && -f ../main.cu ]]; then
     cd ..
 fi
 
@@ -22,4 +22,4 @@ if ! command -v nvcc >/dev/null 2>&1; then
 fi
 
 make -B
-./lab4_cuda
+./lab5_cuda

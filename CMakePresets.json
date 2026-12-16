@@ -2,10 +2,10 @@
   "version": 3,
   "configurePresets": [
     {
-      "name": "lab4-cuda",
-      "displayName": "Lab 4 CUDA",
+      "name": "lab5-cuda",
+      "displayName": "Lab 5 CUDA",
       "generator": "Ninja",
-      "binaryDir": "${sourceDir}/cmake-build-lab4-cuda",
+      "binaryDir": "${sourceDir}/cmake-build-lab5-cuda",
       "condition": {
         "type": "equals",
         "lhs": "${hostSystemName}",

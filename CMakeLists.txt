@@ -16,6 +16,9 @@ if(CMAKE_HOST_WIN32 AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.24
     endif()
 endif()
 
-project(PP_LABS_4 LANGUAGES CUDA)
+project(PP_LABS_5 LANGUAGES CUDA)
 
-add_executable(lab4_cuda kernel_cuda.cu main_cuda.h)
+find_package(CUDAToolkit REQUIRED)
+
+add_executable(lab5_cuda main.cu)
+target_link_libraries(lab5_cuda PRIVATE CUDA::cublas CUDA::curand)
