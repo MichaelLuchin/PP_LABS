@@ -1,5 +1,5 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="lab5_cuda" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="PP_LABS_5" TARGET_NAME="lab5_cuda" CONFIG_NAME="lab5-cuda" RUN_TARGET_PROJECT_NAME="PP_LABS_5" RUN_TARGET_NAME="lab5_cuda">
+  <configuration default="false" name="lab5_cuda" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="Project" TARGET_NAME="lab5_cuda" CONFIG_NAME="lab5-cuda" RUN_TARGET_PROJECT_NAME="Project" RUN_TARGET_NAME="lab5_cuda">
     <method v="2">
       <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
     </method>
