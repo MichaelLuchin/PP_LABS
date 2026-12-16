@@ -16,8 +16,6 @@ if(CMAKE_HOST_WIN32 AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.24
     endif()
 endif()
 
-project(PP_LABS_4 LANGUAGES C CUDA)
+project(PP_LABS_4 LANGUAGES CUDA)
 
-add_executable(lab4_cuda main_cuda.c kernel_cuda.cu kernel_cuda.h)
-target_compile_features(lab4_cuda PRIVATE c_std_11)
-target_include_directories(lab4_cuda PRIVATE ${CMAKE_CUDA_TOOLKIT_INCLUDE_DIRECTORIES})
+add_executable(lab4_cuda kernel_cuda.cu main_cuda.h)

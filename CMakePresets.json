@@ -16,7 +16,8 @@
         "strategy": "external"
       },
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_CUDA_FLAGS_DEBUG": "-g -G -O0",
         "CMAKE_CUDA_ARCHITECTURES": "75"
       },
       "vendor": {

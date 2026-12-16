@@ -1,8 +1,6 @@
-#ifndef _WIN32
-#define _POSIX_C_SOURCE 200809L
-#endif
+#ifndef MAIN_CUDA_H
+#define MAIN_CUDA_H
 
-#include "kernel_cuda.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -13,7 +11,7 @@
 #include <time.h>
 #endif
 
-enum { VECTOR_LENGTH = 8400000, RUNS = 20 };
+enum { VECTOR_COUNT = 5, VECTOR_LENGTH = 8400000, RUNS = 20 };
 static const int lengths[] = {VECTOR_LENGTH, VECTOR_LENGTH / 2, VECTOR_LENGTH / 4};
 
 typedef struct
@@ -114,10 +112,14 @@ static int benchmark(LaunchConfig config, const Buffers *buffers, int length,
         const double to_device_ms = now_ms() - start;
 
         float kernel_ms = 0.0f;
-        if (!CUDA_OK(cudaEventRecord(buffers->start, 0)) ||
-            !CUDA_OK(launch_vector_sum(buffers->device_v1, buffers->device_v2, buffers->device_v3,
-                                       buffers->device_v4, buffers->device_v5, buffers->device_result,
-                                       length, config.blocks, config.threads_per_block)) ||
+        if (!CUDA_OK(cudaEventRecord(buffers->start, 0)))
+            return 0;
+
+        sum_vectors<<<config.blocks, config.threads_per_block>>>(
+            buffers->device_v1, buffers->device_v2, buffers->device_v3,
+            buffers->device_v4, buffers->device_v5, buffers->device_result, length);
+
+        if (!CUDA_OK(cudaGetLastError()) ||
             !CUDA_OK(cudaEventRecord(buffers->stop, 0)) ||
             !CUDA_OK(cudaEventSynchronize(buffers->stop)) ||
             !CUDA_OK(cudaEventElapsedTime(&kernel_ms, buffers->start, buffers->stop)))
@@ -166,13 +168,13 @@ int main(void)
     int status = EXIT_FAILURE;
     const size_t vector_bytes = VECTOR_LENGTH * sizeof(int);
     Buffers buffers = {0};
-    buffers.v1 = malloc(vector_bytes);
-    buffers.v2 = malloc(vector_bytes);
-    buffers.v3 = malloc(vector_bytes);
-    buffers.v4 = malloc(vector_bytes);
-    buffers.v5 = malloc(vector_bytes);
-    buffers.cpu_result = malloc(vector_bytes);
-    buffers.gpu_result = malloc(vector_bytes);
+    buffers.v1 = (int *)malloc(vector_bytes);
+    buffers.v2 = (int *)malloc(vector_bytes);
+    buffers.v3 = (int *)malloc(vector_bytes);
+    buffers.v4 = (int *)malloc(vector_bytes);
+    buffers.v5 = (int *)malloc(vector_bytes);
+    buffers.cpu_result = (int *)malloc(vector_bytes);
+    buffers.gpu_result = (int *)malloc(vector_bytes);
     if (!buffers.v1 || !buffers.v2 || !buffers.v3 || !buffers.v4 || !buffers.v5 ||
         !buffers.cpu_result || !buffers.gpu_result)
     {
@@ -251,3 +253,5 @@ cleanup:
     free(buffers.v1);
     return status;
 }
+
+#endif

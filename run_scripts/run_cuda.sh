@@ -9,7 +9,7 @@
 set -e
 
 cd "${SLURM_SUBMIT_DIR:-$(dirname -- "${BASH_SOURCE[0]}")/..}"
-if [[ ! -f main_cuda.c && -f ../main_cuda.c ]]; then
+if [[ ! -f kernel_cuda.cu && -f ../kernel_cuda.cu ]]; then
     cd ..
 fi
 
