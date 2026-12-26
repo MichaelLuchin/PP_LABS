@@ -1,1 +1,2 @@
-/run_scripts/run_cuda.sh text eol=lf
+/run_scripts/run_lab6.sh text eol=lf
+/Makefile text eol=lf

@@ -2,10 +2,10 @@
   "version": 3,
   "configurePresets": [
     {
-      "name": "lab5-cuda",
-      "displayName": "Lab 5 CUDA",
+      "name": "lab6-saxpy",
+      "displayName": "Lab 6 OpenMP + CUDA",
       "generator": "Ninja",
-      "binaryDir": "${sourceDir}/cmake-build-lab5-cuda",
+      "binaryDir": "${sourceDir}/cmake-build-lab6-saxpy",
       "condition": {
         "type": "equals",
         "lhs": "${hostSystemName}",
@@ -16,8 +16,8 @@
         "strategy": "external"
       },
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug",
-        "CMAKE_CUDA_FLAGS_DEBUG": "-g -G -O0",
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CUDA_FLAGS_RELEASE": "-O2 -DNDEBUG",
         "CMAKE_CUDA_ARCHITECTURES": "75"
       },
       "vendor": {

@@ -16,9 +16,12 @@ if(CMAKE_HOST_WIN32 AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.24
     endif()
 endif()
 
-project(PP_LABS_5 LANGUAGES CUDA)
+project(PP_LABS_6 LANGUAGES CUDA)
 
-find_package(CUDAToolkit REQUIRED)
-
-add_executable(lab5_cuda main.cu)
-target_link_libraries(lab5_cuda PRIVATE CUDA::cublas CUDA::curand)
+add_executable(lab6_saxpy main.cu)
+if(CMAKE_HOST_WIN32)
+    target_compile_options(lab6_saxpy PRIVATE -Xcompiler=/openmp)
+else()
+    target_compile_options(lab6_saxpy PRIVATE -Xcompiler=-fopenmp)
+    target_link_libraries(lab6_saxpy PRIVATE -fopenmp)
+endif()

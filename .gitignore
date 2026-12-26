@@ -1,6 +1,6 @@
 .idea/
-/lab5_cuda
-/lab5_cuda.exe
+/lab6_saxpy
+/lab6_saxpy.exe
 /cmake-build-*/
 /CMakeUserPresets.json
 /.run/ЛР3*.run.xml

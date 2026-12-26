@@ -1,11 +1,13 @@
 NVCC ?= nvcc
-NVCCFLAGS ?= -g -G -O0
+NVCCFLAGS ?= -O2
 
-ifneq ($(OS),Windows_NT)
-    NVCCFLAGS += -std=c++11
+ifeq ($(OS),Windows_NT)
+    OMP_FLAGS = -Xcompiler=/openmp
+else
+    OMP_FLAGS = -std=c++11 -Xcompiler=-fopenmp
 endif
 
 .DELETE_ON_ERROR:
 
-lab5_cuda: main.cu
-	$(NVCC) $(NVCCFLAGS) main.cu -o $@ -lcublas -lcurand
+lab6_saxpy: main.cu
+	$(NVCC) $(NVCCFLAGS) $(OMP_FLAGS) $< -o $@
